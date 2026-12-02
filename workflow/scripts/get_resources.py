@@ -339,7 +339,7 @@ def get_funcotator(dest, rows, folder_name, tmpdir, logs):
     shutil.rmtree(work, ignore_errors=True)
     os.makedirs(work)
     tarball = os.path.join(work, "funcotator_dataSources.tar.gz")
-    run_tool(["gatk", "--java-options", f"-Djava.io.tmpdir={tmpdir}",
+    run_tool(["gatk", "--java-options", f"-Djava.io.tmpdir={tmpdir} -Duser.name=hemaclone",
               "FuncotatorDataSourceDownloader", "--somatic", "--hg38",
               "--validate-integrity", "--extract-after-download", "--output", tarball],
              os.path.join(logs, "funcotator_download.log"))

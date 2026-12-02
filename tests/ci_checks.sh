@@ -20,6 +20,8 @@
 # 10. Sex and identity check with the real somalier (tests/somalier_test.sh)
 # 11. CH, QC and methods reports rendered on a synthetic cohort, one sample
 #     excluded (tests/report_test.py)
+# 12. Java temp folder: Picard's R step runs with a tmpdir where a folder
+#     named "?" cannot be created, as on NTFS or exFAT (tests/java_tmpdir_test.sh)
 #
 # Nothing is aligned or called: these checks catch broken rules, settings,
 # preflight checks and launcher logic, not wrong results.
@@ -152,5 +154,8 @@ bash "${TESTS_DIR}/somalier_test.sh" "$IMAGE" "$RESOURCES"
 echo "== 11. Reports"
 docker run --rm -u "$(id -u):$(id -g)" -v "${TESTS_DIR}:/tests:ro" -e HOME=/tmp -w /tmp \
     "$IMAGE" python /tests/report_test.py "$IMAGE_HOME"
+
+echo "== 12. Java temp folder"
+bash "${TESTS_DIR}/java_tmpdir_test.sh" "$IMAGE" "$RESOURCES"
 
 echo "All checks passed."

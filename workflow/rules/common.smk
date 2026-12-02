@@ -377,9 +377,13 @@ def mem_of(rule_name):
 
 
 def java_opts(wildcards, resources):
-    # Evaluated per job, so --set-resources overrides also change the heap
+    # Evaluated per job, so --set-resources overrides also change the heap.
+    # user.name: the container runs as a user ID with no /etc/passwd entry, so
+    # Java would set it to "?", and htsjdk/Picard put temp files in
+    # <java.io.tmpdir>/<user.name>; "?" is not a valid folder name on NTFS or exFAT.
     heap_gb = max(1, int(resources.mem_mb * config["java_heap_fraction"] / 1024))
-    return f"-Xmx{heap_gb}g -XX:+UseParallelGC -Djava.io.tmpdir={config['tmpdir']}"
+    return (f"-Xmx{heap_gb}g -XX:+UseParallelGC -Djava.io.tmpdir={config['tmpdir']}"
+            f" -Duser.name=hemaclone")
 
 
 def apply_bqsr_intervals():

@@ -52,6 +52,7 @@ tests/resources_test.sh       builds a resources folder from a tiny bundle insid
 tests/ci_checks.sh            checks run by CI against an image
 tests/compare_outputs.sh      compares the results of two runs (outputs-identical changes)
 tests/report_test.py          renders the three reports on a synthetic cohort inside the image (CI)
+tests/java_tmpdir_test.sh     Picard's R step with a tmpdir where a folder named "?" cannot be created (CI)
 .github/workflows/ci.yml      CI on pull requests and pushes to main and release branches
 .github/workflows/release.yml image published to GHCR when a release is published
 ```
@@ -66,12 +67,13 @@ input FASTQs; outputs split by type (`bam/`, `bqsr/`, `vcf/`, `orientation/`, `m
 - Pinned tools: Snakemake 9.27.1, GATK 4.6.2.0, bwa-mem2 2.2.1, samtools and bcftools 1.24, FastQC 0.12.1 (0.13 dropped `--noextract`), MultiQC 1.35, pandas 3.1.0, Python 3.12, R 4.4.1 (main environment, used by GATK)
 - Reports: separate environment `report` (`workflow/docker/report.yaml`): R 4.5.1, maftools 2.26.0, rmarkdown 2.29, knitr 1.50, pandoc 3.6.4, dplyr 1.1.4, tidyr 1.3.1, ggplot2 3.5.2, yaml 2.3.10; `tools.rscript` points to it
 - The run stops if `gatk --version` differs from `tools.gatk_version`
+- One `--tmpdir` for every temp file, on any filesystem (NTFS and exFAT included; a local SSD is faster). Java steps get `-Djava.io.tmpdir=<tmpdir> -Duser.name=hemaclone`: the container runs as a user ID with no `/etc/passwd` entry, Java would set `user.name` to `?`, and htsjdk/Picard keep their temp files in `<tmpdir>/<user.name>`
 - `--dev` runs the code of a local checkout with the tools of the same image
 - Get the launcher for a new project from the image:
   `docker run --rm hemaclone:<version> cat /opt/hemaclone/workflow/hemaclone.sh > hemaclone.sh`
 - Build: `bash workflow/hemaclone.sh build` (adds the proxy build args when needed)
 - Published images: each GitHub release `vX.Y.Z` builds the image and pushes it to `ghcr.io/kevindelgaudio/hemaclone:X.Y.Z`; the release stops if the tag is not `v` + `VERSION`. The launcher expects the local name, so after pulling: `docker tag ghcr.io/kevindelgaudio/hemaclone:X.Y.Z hemaclone:X.Y.Z`
-- CI: every pull request builds the image (tools layer cached) and runs `tests/ci_checks.sh`: script syntax, launcher dry run and whole-graph dry run on a synthetic project, Snakemake lint (blocking; the per-rule container lint is ignored, since the whole workflow runs in one image), classification of synthetic samples, BAM/CRAM re-alignment, somalier, and the three reports rendered on a synthetic cohort. Nothing is aligned or called, so CI catches broken rules, settings and launcher logic, not wrong results
+- CI: every pull request builds the image (tools layer cached) and runs `tests/ci_checks.sh`: script syntax, launcher dry run and whole-graph dry run on a synthetic project, Snakemake lint (blocking; the per-rule container lint is ignored, since the whole workflow runs in one image), classification of synthetic samples, BAM/CRAM re-alignment, somalier, the three reports rendered on a synthetic cohort, and Picard's insert-size step with a tmpdir that blocks a folder named `?` (as NTFS or exFAT do). Nothing is aligned or called, so CI catches broken rules, settings and launcher logic, not wrong results
 
 ## 4. Launching
 
@@ -247,6 +249,7 @@ renders it again.
 - 1.4.1: samples with zero candidates reported `gnomad_checked = False`. Now read from the VCF header; stop if calls exist but the column is missing.
 - Paired-read name mismatch detected by the FASTQ check (bwa error "paired reads have different names") rather than failing inside bwa.
 - 1.6.0: `.fq.gz` FASTQs rejected by the sample sheet builder; WGS sample names in MultiQC kept the `.wgs_metrics` suffix; an interrupted resources download at its last byte failed instead of completing; a null reference setting gave a Python error instead of a preflight message; a `--settings` file outside the project was not mounted.
+- 1.6.1: with the tmpdir on an NTFS or exFAT drive, `insert_size` (Picard CollectInsertSizeMetrics) failed on every sample: Picard writes its R script to `<java.io.tmpdir>/<user.name>`, `user.name` was `?` inside the container, and `?` is not a valid folder name there. Java steps now set `-Duser.name=hemaclone`.
 
 ## 10. Known limitations and open items
 

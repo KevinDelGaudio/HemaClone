@@ -5,6 +5,28 @@ change to calls or classification bumps at least MINOR; a change that leaves
 every output identical is a PATCH. The version in `VERSION`, the git tag
 `vX.Y.Z` and the Docker image tag `hemaclone:X.Y.Z` always match.
 
+## [1.6.1] - 2026-12-02
+
+Outputs unchanged: only the name of the folder where Java steps keep their
+temp files changes.
+
+### Fixed
+- With `--tmpdir` on an NTFS or exFAT drive (mounted through FUSE, e.g. an
+  external disk), `insert_size` (Picard CollectInsertSizeMetrics) failed on
+  every sample with "Unexpected exception creating R script file". The
+  container runs as a user ID with no `/etc/passwd` entry, so Java set
+  `user.name` to `?`, and htsjdk/Picard keep their temp files in
+  `<java.io.tmpdir>/<user.name>`; `?` is not a valid folder name on those
+  filesystems. Java steps, and the Funcotator download of the resources
+  command, now pass `-Duser.name=hemaclone`, so the one `--tmpdir` works on
+  any drive. A failed `insert_size` left the sample failed and the cohort
+  steps not run; calls were not affected.
+
+### Added
+- CI check 12 (`tests/java_tmpdir_test.sh`): the `insert_size` rule runs with
+  a tmpdir where a folder named `?` cannot be created; the same Picard command
+  without `-Duser.name` must fail there.
+
 ## [1.6.0] - 2026-11-20
 
 Calls change: new strand-bias, indel and repeat-indel criteria, and the GATK
