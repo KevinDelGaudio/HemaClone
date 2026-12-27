@@ -5,6 +5,14 @@ change to calls or classification bumps at least MINOR; a change that leaves
 every output identical is a PATCH. The version in `VERSION`, the git tag
 `vX.Y.Z` and the Docker image tag `hemaclone:X.Y.Z` always match.
 
+## [1.6.2] - 2026-12-27
+
+Outputs unchanged: documentation only.
+
+### Removed
+- Comparator notes from `docs/`. `CONTRIBUTING.md` and `docs/CONTEXT.md` now
+  refer to existing CH calling tools.
+
 ## [1.6.1] - 2026-12-02
 
 Outputs unchanged: only the name of the folder where Java steps keep their
@@ -194,7 +202,7 @@ outputs are identical to 1.4.1.
   columns keep their names (CHIP is the clinical term they describe).
 
 ### Added
-- `README.md`, `CONTRIBUTING.md`, `docs/CONTEXT.md`, `docs/COMPARATORS.md`, this changelog.
+- `README.md`, `CONTRIBUTING.md`, `docs/CONTEXT.md`, this changelog.
 - `analysis/ch_analysis.Rmd`: maftools report; the project folder is a render
   parameter (`params$project_dir`).
 - `analysis/exclude_samples.sh`: removes samples listed in a file

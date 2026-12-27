@@ -32,7 +32,6 @@ VERSION                       current version
 CHANGELOG.md
 CONTRIBUTING.md               rules for changing code, config and docs
 docs/CONTEXT.md               this file
-docs/COMPARATORS.md           existing CH tools for the comparison analysis
 config/config.yaml            defaults for every setting
 config/profile/config.yaml    Snakemake behaviour (keep-going, rerun-incomplete, latency-wait 60)
 config/multiqc_config.yaml
@@ -292,4 +291,4 @@ pull request per change, merged into `main` with `VERSION` set to 1.6.0.
 | Input | BAM or CRAM accepted and re-aligned (reads extracted with original qualities, mapped like FASTQ); sample name from the file name; FastQC on FASTQ input only |
 | Sample QC | sex and sample identity check with somalier 0.3.1, in its own environment in the image; duplicate flag at relatedness 0.8; sex inferred only once `qc.sex_y_ratio_male` is set from a first cohort |
 | Reports | rendered at the end of the run with R from its own environment in the image: CH report (maftools), QC report, methods record; no association report. The Rmd ships in the repository and the image, and `report.ch_rmd` renders a modified copy; sample exclusion applies to the reports only |
-| Benchmark | after 1.6.0, against the tools in `docs/COMPARATORS.md` |
+| Benchmark | after 1.6.0, against existing CH calling tools |
